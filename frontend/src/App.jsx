@@ -99,7 +99,7 @@ function App() {
         formData.append(key, value);
       });
 
-      const response = await fetch("http://127.0.0.1:8000/api/process", {
+      const response = await fetch(`${import.meta.env.VITE_API_URL}/api/process`, {
         method: "POST",
         body: formData,
       });
@@ -241,7 +241,7 @@ function App() {
     try {
       const fd = new FormData();
       fd.append("image", f);
-      const res = await fetch("http://127.0.0.1:8000/api/info", { method: "POST", body: fd });
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/info`, { method: "POST", body: fd });
       if (res.ok) setImageInfo(await res.json());
     } catch (_) { /* non-critical */ }
   }
