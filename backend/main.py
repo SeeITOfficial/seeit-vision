@@ -10,6 +10,14 @@ from ops import get_operation
 from ops.scanner import detect_document_corners, warp_document
 import json
 
+def downscale_image(img, max_dim=1920):
+    h, w = img.shape[:2]
+    if max(h, w) > max_dim:
+        scale = max_dim / max(h, w)
+        new_w, new_h = int(w * scale), int(h * scale)
+        return cv.resize(img, (new_w, new_h), interpolation=cv.INTER_AREA)
+    return img
+
 app = FastAPI(
     title="SeeIT Vision API",
     description="Computer vision image processing API by SeeIT.",
@@ -81,6 +89,8 @@ async def process_image(request: Request):
 
     if bgr_img is None:
         return Response(content=b"Invalid image.", status_code=400)
+        
+    bgr_img = downscale_image(bgr_img)
 
     op_func = get_operation(operation)
     if not op_func:
@@ -166,6 +176,9 @@ async def match_features(request: Request):
     if img_a is None or img_b is None:
         return JSONResponse({"error": "Invalid image(s)"}, status_code=400)
 
+    img_a = downscale_image(img_a)
+    img_b = downscale_image(img_b)
+
     gray_a = cv.cvtColor(img_a, cv.COLOR_BGR2GRAY)
     gray_b = cv.cvtColor(img_b, cv.COLOR_BGR2GRAY)
 
@@ -229,6 +242,7 @@ async def scan_detect(image: UploadFile = File(...)):
     img = cv.imdecode(np.frombuffer(data, np.uint8), cv.IMREAD_COLOR)
     if img is None:
         return JSONResponse({"error": "Invalid image"}, status_code=400)
+    img = downscale_image(img)
     corners = detect_document_corners(img)
     return JSONResponse({"corners": corners})
 
@@ -238,6 +252,7 @@ async def scan_transform(image: UploadFile = File(...), corners: str = Form(...)
     img = cv.imdecode(np.frombuffer(data, np.uint8), cv.IMREAD_COLOR)
     if img is None:
         return JSONResponse({"error": "Invalid image"}, status_code=400)
+    img = downscale_image(img)
     
     try:
         corners_list = json.loads(corners)
