@@ -91,7 +91,7 @@ async def process_image(request: Request):
     except Exception as e:
         return Response(content=f"Error executing operation: {str(e)}".encode(), status_code=500)
 
-    success, encoded = cv.imencode(".png", result)
+    success, encoded = cv.imencode(".jpg", result, [cv.IMWRITE_JPEG_QUALITY, 90])
 
     if not success:
         return Response(content=b"Failed to encode result.", status_code=500)
@@ -102,7 +102,7 @@ async def process_image(request: Request):
 
     return Response(
         content=encoded.tobytes(),
-        media_type="image/png",
+        media_type="image/jpeg",
         headers=headers,
     )
 
@@ -247,11 +247,11 @@ async def scan_transform(image: UploadFile = File(...), corners: str = Form(...)
         return JSONResponse({"error": f"Invalid corners format: {str(e)}"}, status_code=400)
         
     warped = warp_document(img, corners_list)
-    success, encoded = cv.imencode(".png", warped)
+    success, encoded = cv.imencode(".jpg", warped, [cv.IMWRITE_JPEG_QUALITY, 90])
     if not success:
         return JSONResponse({"error": "Encoding failed"}, status_code=500)
         
     return Response(
         content=encoded.tobytes(),
-        media_type="image/png"
+        media_type="image/jpeg"
     )
