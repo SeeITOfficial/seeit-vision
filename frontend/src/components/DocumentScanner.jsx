@@ -59,7 +59,7 @@ export default function DocumentScanner({ file, originalPreview }) {
     try {
       const fd = new FormData();
       fd.append("image", file);
-      const res = await fetch("http://127.0.0.1:8000/api/scan/detect", { method: "POST", body: fd });
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/scan/detect`, { method: "POST", body: fd });
       if (!res.ok) throw new Error("Auto-detection failed");
       const json = await res.json();
       updateCorners(json.corners);
@@ -110,7 +110,7 @@ export default function DocumentScanner({ file, originalPreview }) {
       const fd = new FormData();
       fd.append("image", file);
       fd.append("corners", JSON.stringify(corners));
-      const res = await fetch("http://127.0.0.1:8000/api/scan/transform", { method: "POST", body: fd });
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/scan/transform`, { method: "POST", body: fd });
       if (!res.ok) throw new Error("Warp transform failed");
       const blob = await res.blob();
       setScannedUrl(URL.createObjectURL(blob));

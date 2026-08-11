@@ -55,7 +55,7 @@ export default function FeatureMatcher({ defaultFileA }) {
       fd.append("matcher",  matcher);
       fd.append("ratio",    ratio);
 
-      const res = await fetch("http://127.0.0.1:8000/api/match", { method: "POST", body: fd });
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/match`, { method: "POST", body: fd });
 
       if (!res.ok) {
         const json = await res.json().catch(() => ({}));

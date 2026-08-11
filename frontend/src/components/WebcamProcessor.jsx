@@ -77,7 +77,7 @@ export default function WebcamProcessor({ operation, params }) {
         fd.append("operation", operation);
         Object.entries(params).forEach(([k, v]) => fd.append(k, v));
 
-        const res = await fetch("http://127.0.0.1:8000/api/process", { method: "POST", body: fd });
+        const res = await fetch(`${import.meta.env.VITE_API_URL}/api/process`, { method: "POST", body: fd });
         if (res.ok) {
           const resultBlob = await res.blob();
           setResultSrc(url => {
